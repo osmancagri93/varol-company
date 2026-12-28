@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kuşaklar ve Dizi Tercihleri Dashboard</title>
+<meta name="color-scheme" content="light" />
+
+<style>
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #18212f;
+  --muted: #5c6677;
+  --line: #dbe2ec;
+  --line-2: #e7edf5;
+  --shadow: 0 12px 32px rgba(23,43,77,.08);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --max: 1220px;
+  --brand: #204d8d;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(32,77,141,.08), transparent 30%),
+    linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+  color: var(--text);
+}
+img, canvas { max-width: 100%; }
+a { color: inherit; }
+.wrapper {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 28px 16px 56px;
+}
+.hero {
+  background: linear-gradient(135deg, #163a6b 0%, #23539a 60%, #2e6fc0 100%);
+  color: #fff;
+  border-radius: 26px;
+  padding: 28px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.65rem, 2.2vw, 2.45rem);
+  line-height: 1.15;
+}
+.hero p {
+  margin: 0;
+  max-width: 900px;
+  color: rgba(255,255,255,.88);
+  line-height: 1.65;
+  font-size: 0.98rem;
+}
+.meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+  font-size: .88rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+.tab {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.72);
+  color: var(--muted);
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.tab:hover { transform: translateY(-1px); border-color: #b8c5d7; }
+.tab.active {
+  color: #fff;
+  background: linear-gradient(135deg, #204d8d, #2f6ab8);
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(32,77,141,.24);
+}
+.panel { display: none; }
+.panel.active { display: block; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.metric {
+  padding: 18px;
+  background: linear-gradient(180deg, #fff, #fbfdff);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.metric-label {
+  color: var(--muted);
+  font-size: .82rem;
+  margin-bottom: 8px;
+}
+.metric-value {
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.metric-sub {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 18px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 18px;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 16px;
+}
+.section {
+  padding: 18px;
+}
+.section-title {
+  margin: 0 0 12px;
+  font-size: .83rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.section-head h2 {
+  margin:0;
+  font-size:1.05rem;
+}
+.chart-box {
+  min-height: 320px;
+}
+.chart-box.short { min-height: 240px; }
+.chart-box.tall { min-height: 380px; }
+.legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.legend span {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+.insight-row {
+  display:grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.insight-card {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.insight-card .kpi {
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-weight: 800;
+  line-height:1.05;
+}
+.insight-card p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: .92rem;
+}
+.note {
+  padding: 16px 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.rank-list {
+  display:flex;
+  flex-direction:column;
+  gap: 10px;
+}
+.rank-item {
+  display:grid;
+  grid-template-columns: 32px minmax(90px, 1.4fr) 1fr auto auto;
+  gap:10px;
+  align-items:center;
+}
+.rank-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display:grid;
+  place-items:center;
+  background: #eef4ff;
+  color: #204d8d;
+  font-weight: 800;
+  font-size: .88rem;
+}
+.rank-name {
+  font-weight: 700;
+}
+.rank-meta {
+  font-size: .77rem;
+  color: var(--muted);
+}
+.bar-track {
+  height: 10px;
+  background: #edf2f8;
+  border-radius: 999px;
+  overflow:hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.rank-count {
+  font-weight: 800;
+  min-width: 34px;
+  text-align:right;
+}
+.rank-pct {
+  min-width: 46px;
+  text-align:right;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.kusak-card {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.kusak-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom: 12px;
+}
+.badge {
+  display:inline-flex;
+  align-items:center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 800;
+}
+.kusak-list {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.kusak-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-2);
+}
+.kusak-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.small {
+  color: var(--muted);
+  font-size: .84rem;
+}
+.likert-legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+}
+.likert-row {
+  margin-bottom: 16px;
+}
+.likert-label {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.likert-bar {
+  display:flex;
+  width:100%;
+  min-height: 34px;
+  overflow:hidden;
+  border-radius: 12px;
+  background: #eef2f7;
+}
+.likert-seg {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:.78rem;
+  font-weight:800;
+  min-width: 0;
+}
+.footer-note {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: .86rem;
+  text-align:center;
+}
+.sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+@media (max-width: 1100px) {
+  .metrics, .insight-row, .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .wrapper { padding: 18px 12px 40px; }
+  .hero { border-radius: 22px; padding: 22px 18px; }
+  .metrics, .insight-row, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .rank-item { grid-template-columns: 28px minmax(0,1fr); }
+  .rank-item .bar-track, .rank-item .rank-count, .rank-item .rank-pct { grid-column: 2; }
+  .rank-count, .rank-pct { text-align:left; }
+  .chart-box { min-height: 280px; }
+  .chart-box.short { min-height: 220px; }
+  .chart-box.tall { min-height: 320px; }
+  .likert-label { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header class="hero">
+  <h1>Kuşaklara Göre Dizi Tercihleri ve Davranış Farklılıkları</h1>
+  <p>Farklı yaş gruplarının dizi izleme alışkanlıkları; platform tercihleri, tür eğilimleri ve sosyal medyanın etkisi açısından karşılaştırılmıştır. Bu analiz, kuşaklar arası içerik tüketim farklarını ve izleyici davranışındaki değişimleri ortaya koymaktadır..</p>
+  <div class="meta">
+    <span class="pill">563 katılımcı</span>
+    <span class="pill">Kuşak bazlı görünüm</span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Dashboard sekmeleri">
+  <button class="tab active" data-tab="kusak" onclick="switchTab('kusak')">Kuşaklara Göre</button>
+  <button class="tab" data-tab="sevilen" onclick="switchTab('sevilen')">En Sevilen</button>
+  <button class="tab" data-tab="sevilmeyen" onclick="switchTab('sevilmeyen')">En Sevilmeyen</button>
+  <button class="tab" data-tab="uzatilan" onclick="switchTab('uzatilan')">Gereksiz Uzatılan</button>
+</nav>
+
+<section id="panel-kusak" class="panel active">
+  <div class="insight-row">
+    <div class="insight-card"><div class="kpi" style="color:#185FA5">%68</div><p>Z Kuşağı sosyal medyadan en çok etkilenen grup.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#534ab7">%60</div><p>Millennial grubu da sosyal medya etkisini yüksek hissediyor.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#1d9e75">YouTube</div><p>Z Kuşağı için ilk sırada yer alıyor.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#ba7517">TV</div><p>Baby Boomer için televizyon hâlâ ilk tercih.</p></div>
+  </div>
+
+  <div class="grid-2">
+    <article class="card section">
+      <p class="section-title">Platform tercihi — kuşaklara göre</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#ff0000"></i>YouTube</span>
+        <span><i class="dot" style="background:#E50914"></i>Netflix</span>
+        <span><i class="dot" style="background:#6c6c6c"></i>Televizyon</span>
+        <span><i class="dot" style="background:#00b4ff"></i>BluTV</span>
+      </div>
+      <div class="chart-box"><canvas id="c-platform-kusak"></canvas></div>
+    </article>
+    <article class="card section">
+      <p class="section-title">Sosyal medyanın izleme kararına etkisi</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#185FA5"></i>Z Kuşağı %68</span>
+        <span><i class="dot" style="background:#534ab7"></i>Millennial %60</span>
+        <span><i class="dot" style="background:#1d9e75"></i>X Kuşağı %47</span>
+        <span><i class="dot" style="background:#ba7517"></i>Baby Boomer %24</span>
+      </div>
+      <div class="chart-box"><canvas id="c-sosyalmedya-kusak"></canvas></div>
+    </article>
+  </div>
+
+  <article class="card section" style="margin-top:18px">
+    <p class="section-title">Dizi türü tercihleri — kuşaklara göre</p>
+    <div class="legend">
+      <span><i class="dot" style="background:#185FA5"></i>Z Kuşağı</span>
+      <span><i class="dot" style="background:#534ab7"></i>Millennial</span>
+      <span><i class="dot" style="background:#1d9e75"></i>X Kuşağı</span>
+      <span><i class="dot" style="background:#ba7517"></i>Baby Boomer</span>
+    </div>
+    <div class="chart-box tall"><canvas id="c-tur-kusak"></canvas></div>
+  </article>
+
+  <div class="grid-4" style="margin-top:18px">
+    <article class="kusak-card">
+      <div class="kusak-top"><span class="badge" style="background:#e7f1ff;color:#185FA5">Z Kuşağı</span><span class="small">n=111</span></div>
+      <div class="kusak-list">
+        <div class="kusak-row"><span>1. Taşacak Bu Deniz</span><strong>10</strong></div>
+        <div class="kusak-row"><span>2. Breaking Bad</span><strong>7</strong></div>
+        <div class="kusak-row"><span>3. Ezel</span><strong>5</strong></div>
+      </div>
+      <p class="small" style="margin-top:12px">Bırakma nedeni: sıkıcılık %46</p>
+    </article>
+    <article class="kusak-card">
+      <div class="kusak-top"><span class="badge" style="background:#eeedfe;color:#534ab7">Millennial</span><span class="small">n=270</span></div>
+      <div class="kusak-list">
+        <div class="kusak-row"><span>1. Game of Thrones</span><strong>16</strong></div>
+        <div class="kusak-row"><span>2. Dark</span><strong>12</strong></div>
+        <div class="kusak-row"><span>3. Money Heist</span><strong>11</strong></div>
+      </div>
+      <p class="small" style="margin-top:12px">Bırakma nedeni: sıkıcılık %40</p>
+    </article>
+    <article class="kusak-card">
+      <div class="kusak-top"><span class="badge" style="background:#e7f8f1;color:#1d9e75">X Kuşağı</span><span class="small">n=119</span></div>
+      <div class="kusak-list">
+        <div class="kusak-row"><span>1. Taşacak Bu Deniz</span><strong>8</strong></div>
+        <div class="kusak-row"><span>2. Game of Thrones</span><strong>6</strong></div>
+        <div class="kusak-row"><span>3. Peaky Blinders</span><strong>5</strong></div>
+      </div>
+      <p class="small" style="margin-top:12px">Bırakma nedeni: konu uzatma %38</p>
+    </article>
+    <article class="kusak-card">
+      <div class="kusak-top"><span class="badge" style="background:#fff1dd;color:#ba7517">Baby Boomer</span><span class="small">n=63</span></div>
+      <div class="kusak-list">
+        <div class="kusak-row"><span>1. Uzak Şehir</span><strong>5</strong></div>
+        <div class="kusak-row"><span>2. Kavak Yelleri</span><strong>5</strong></div>
+        <div class="kusak-row"><span>3. Game of Thrones</span><strong>3</strong></div>
+      </div>
+      <p class="small" style="margin-top:12px">Bırakma nedeni: sıkıcılık %27</p>
+    </article>
+  </div>
+</section>
+
+<section id="panel-sevilen" class="panel">
+  <div class="insight-row">
+    <div class="insight-card"><div class="kpi" style="color:#534ab7">29</div><p>Game of Thrones tüm kuşaklarda ortak favori.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#1d9e75">25</div><p>Taşacak Bu Deniz en sevilen yerli dizi.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#185FA5">24</div><p>Breaking Bad tüm yaş gruplarında üst sıralarda.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#c85a16">Top 15</div><p>Yerli ve yabancı diziler dengeli dağılmış durumda.</p></div>
+  </div>
+  <div class="grid-2">
+    <article class="card section">
+      <p class="section-title">En beğenilen diziler</p>
+      <div id="sevilen-list" class="rank-list"></div>
+    </article>
+    <article class="card section">
+      <p class="section-title">Yerli / yabancı dağılımı</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#534ab7"></i>Yabancı</span>
+        <span><i class="dot" style="background:#1d9e75"></i>Yerli</span>
+      </div>
+      <div class="chart-box"><canvas id="c-sevilen-pie"></canvas></div>
+      <div class="note">Top 15 listesinde 8 yerli ve 7 yabancı dizi bulunuyor. Ancak en yüksek oy alan ilk beş sıra içinde yabancı diziler daha baskın görünüyor.</div>
+    </article>
+  </div>
+</section>
+
+<section id="panel-sevilmeyen" class="panel">
+  <div class="insight-row">
+    <div class="insight-card"><div class="kpi" style="color:#A32D2D">64</div><p>Kızılcık Şerbeti en sevilmeyen dizi olarak öne çıkıyor.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#E24B4A">42</div><p>Uzak Şehir hem sevilen hem sevilmeyen listede yer alıyor.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#dd5d5d">31</div><p>“Son 3 yılın Türk dizileri” ifadesi de ayrı bir tepki alanı yaratmış.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#b94d4d">%96</div><p>En sevilmeyen başlıkların neredeyse tamamı yerli yapım.</p></div>
+  </div>
+  <div class="grid-2">
+    <article class="card section">
+      <p class="section-title">En beğenilmeyen diziler</p>
+      <div id="sevilmeyen-list" class="rank-list"></div>
+    </article>
+    <article class="card section">
+      <p class="section-title">Öne çıkan not</p>
+      <div class="note" style="margin-bottom:14px"><strong>Uzak Şehir</strong>, hem en sevilen hem en sevilmeyen listede üst sıralarda yer alan tek başlık. Bu durum belirgin bir kutuplaşma işaret ediyor.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:#A32D2D"></i>Kızılcık Şerbeti</span>
+        <span><i class="dot" style="background:#E24B4A"></i>Uzak Şehir</span>
+        <span><i class="dot" style="background:#f07070"></i>Yalı Çapkını</span>
+        <span><i class="dot" style="background:#f5a0a0"></i>Veliaht</span>
+        <span><i class="dot" style="background:#fde0e0"></i>Arka Sokaklar</span>
+      </div>
+      <div class="chart-box short"><canvas id="c-sevilmeyen-pie"></canvas></div>
+    </article>
+  </div>
+</section>
+
+<section id="panel-uzatilan" class="panel">
+  <div class="insight-row">
+    <div class="insight-card"><div class="kpi" style="color:#A32D2D">119</div><p>Kızılcık Şerbeti açık ara ilk sırada.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#E24B4A">92</div><p>Arka Sokaklar ikinci sırada yer alıyor.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#ba7517">9</div><p>Listede çok sayıda farklı yerli yapım bulunuyor.</p></div>
+    <div class="insight-card"><div class="kpi" style="color:#534ab7">%100</div><p>Bu liste tamamen yerli dizilerden oluşuyor.</p></div>
+  </div>
+  <div class="grid-2">
+    <article class="card section">
+      <p class="section-title">Gereksiz uzatıldığı düşünülen diziler</p>
+      <div id="uzatilan-list" class="rank-list"></div>
+    </article>
+    <article class="card section">
+      <p class="section-title">Oy dağılımı</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#A32D2D"></i>Kızılcık Şerbeti</span>
+        <span><i class="dot" style="background:#E24B4A"></i>Arka Sokaklar</span>
+        <span><i class="dot" style="background:#f07070"></i>Uzak Şehir</span>
+        <span><i class="dot" style="background:#f5a0a0"></i>Kuruluş Osman</span>
+        <span><i class="dot" style="background:#f9c8c8"></i>Yalı Çapkını</span>
+      </div>
+      <div class="chart-box"><canvas id="c-uzatilan-pie"></canvas></div>
+    </article>
+  </div>
+</section>
+
+
+</div>
+<script src="/analiz/chart.js"></script>
+<script>
+const gridColor = 'rgba(24,33,47,0.08)';
+const textColor = '#5c6677';
+const axisTicks = { color: textColor, font: { size: 11, weight: '600' } };
+const titleFont = { family: 'Inter, Arial, sans-serif', size: 12, weight: '700' };
+function baseBarOptions(indexAxis='x') {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    indexAxis,
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: '#18212f', titleFont, bodyFont: { size: 12 } }
+    },
+    scales: {
+      x: {
+        ticks: axisTicks,
+        grid: { display: indexAxis === 'y' ? false : false },
+        border: { display: false }
+      },
+      y: {
+        ticks: axisTicks,
+        grid: { color: gridColor },
+        border: { display: false }
+      }
+    }
+  };
+}
+function doughnutOptions() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    cutout: '60%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: '#18212f', titleFont, bodyFont: { size: 12 } }
+    }
+  };
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  const btn = document.querySelector(`[data-tab="${name}"]`);
+  const panel = document.getElementById(`panel-${name}`);
+  if (btn) btn.classList.add('active');
+  if (panel) panel.classList.add('active');
+}
+
+new Chart(document.getElementById('c-platform-kusak'), {
+  type:'bar',
+  data:{
+    labels:['Z Kuşağı','Millennial','X Kuşağı','Boomer'],
+    datasets:[
+      {label:'YouTube',data:[77,138,50,8],backgroundColor:'#ff0000',borderRadius:8},
+      {label:'Netflix',data:[69,190,70,21],backgroundColor:'#E50914',borderRadius:8},
+      {label:'Televizyon',data:[30,103,77,61],backgroundColor:'#6c6c6c',borderRadius:8},
+      {label:'BluTV',data:[2,24,8,0],backgroundColor:'#00b4ff',borderRadius:8}
+    ]
+  },
+  options:{...baseBarOptions(),plugins:{legend:{position:'bottom',labels:{boxWidth:12,color:textColor,font:{size:11,weight:'700'}}},tooltip:{backgroundColor:'#18212f',titleFont,bodyFont:{size:12}}}}
+});
+new Chart(document.getElementById('c-sosyalmedya-kusak'), {
+  type:'bar',
+  data:{labels:['Z Kuşağı','Millennial','X Kuşağı','Boomer'],datasets:[{data:[68,60,47,24],backgroundColor:['#185FA5','#534ab7','#1d9e75','#ba7517'],borderRadius:8}]},
+  options:baseBarOptions()
+});
+new Chart(document.getElementById('c-tur-kusak'), {
+  type:'bar',
+  data:{
+    labels:['Komedi','Romantik','Aksiyon','Dram','Fantastik','Belgesel'],
+    datasets:[
+      {label:'Z Kuşağı',data:[54,52,42,44,24,8],backgroundColor:'#185FA5',borderRadius:8},
+      {label:'Millennial',data:[153,101,115,101,72,36],backgroundColor:'#534ab7',borderRadius:8},
+      {label:'X Kuşağı',data:[65,40,40,36,17,14],backgroundColor:'#1d9e75',borderRadius:8},
+      {label:'Boomer',data:[31,22,22,18,6,7],backgroundColor:'#ba7517',borderRadius:8}
+    ]
+  },
+  options:{...baseBarOptions(),plugins:{legend:{position:'bottom',labels:{boxWidth:12,color:textColor,font:{size:11,weight:'700'}}},tooltip:{backgroundColor:'#18212f',titleFont,bodyFont:{size:12}}}}
+});
+
+const sevilenData = [
+  ['Game of Thrones', 29, false], ['Taşacak Bu Deniz', 25, true], ['Breaking Bad', 24, false],
+  ['Dark', 20, false], ['Money Heist', 18, false], ['Uzak Şehir', 18, true],
+  ['Peaky Blinders', 16, false], ['Masumlar Apartmanı', 15, true], ['Stranger Things', 15, false],
+  ['Ezel', 15, true], ['Çukur', 14, true], ['Yüksek Sosyete', 13, true],
+  ['Sekizinci Aile', 12, true], ['Bahar', 12, true], ['Kızılcık Şerbeti', 12, true]
+];
+const sevilmeyenData = [
+  ['Kızılcık Şerbeti', 64, true], ['Uzak Şehir', 42, true], ['Yalı Çapkını', 37, true],
+  ['Veliaht', 34, true], ['Son 3 yılın Türk dizileri', 31, true], ['Arka Sokaklar', 29, true],
+  ['Sevgili Geçmiş', 29, true], ['Gönül Dağı', 26, true], ['Kuruluş Osman', 24, true], ['Kıskanmak', 23, true]
+];
+const uzatilanData = [
+  ['Kızılcık Şerbeti', 119], ['Arka Sokaklar', 92], ['Uzak Şehir', 30], ['Kuruluş Osman', 29],
+  ['Yalı Çapkını', 28], ['Kurtlar Vadisi', 25], ['Gönül Dağı', 25], ['Diriliş Ertuğrul', 13], ['Sevgili Geçmiş', 12]
+];
+
+function buildRankList(id, data, maxVal, color) {
+  const wrap = document.getElementById(id);
+  data.forEach(([name, count, local], i) => {
+    const pct = Math.round((count / maxVal) * 100);
+    const meta = typeof local === 'boolean' ? (local ? 'Yerli' : 'Yabancı') : '';
+    const item = document.createElement('div');
+    item.className = 'rank-item';
+    item.innerHTML = `
+      <div class="rank-num">${i+1}</div>
+      <div>
+        <div class="rank-name">${name}</div>
+        ${meta ? `<div class="rank-meta">${meta}</div>` : ''}
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="rank-count">${count}</div>
+      <div class="rank-pct">%${pct}</div>`;
+    wrap.appendChild(item);
+  });
+}
+buildRankList('sevilen-list', sevilenData, 29, '#534ab7');
+buildRankList('sevilmeyen-list', sevilmeyenData, 64, '#E24B4A');
+buildRankList('uzatilan-list', uzatilanData, 119, '#A32D2D');
+
+new Chart(document.getElementById('c-sevilen-pie'), {
+  type:'doughnut',
+  data:{labels:['Yabancı diziler','Yerli diziler'],datasets:[{data:[122,111],backgroundColor:['#534ab7','#1d9e75'],borderWidth:0}]},
+  options:doughnutOptions()
+});
+new Chart(document.getElementById('c-sevilmeyen-pie'), {
+  type:'doughnut',
+  data:{labels:['Kızılcık Şerbeti','Uzak Şehir','Yalı Çapkını','Veliaht','Arka Sokaklar'],datasets:[{data:[64,42,37,34,29],backgroundColor:['#A32D2D','#E24B4A','#f07070','#f5a0a0','#fde0e0'],borderWidth:0}]},
+  options:doughnutOptions()
+});
+new Chart(document.getElementById('c-uzatilan-pie'), {
+  type:'doughnut',
+  data:{labels:['Kızılcık Şerbeti','Arka Sokaklar','Uzak Şehir','Kuruluş Osman','Yalı Çapkını','Kurtlar Vadisi','Gönül Dağı','Diğer'],datasets:[{data:[119,92,30,29,28,25,25,25],backgroundColor:['#A32D2D','#E24B4A','#f07070','#f5a0a0','#f9c8c8','#fde0e0','#ffeeee','#888780'],borderWidth:0}]},
+  options:doughnutOptions()
+});
+
+</script>
+</body>
+</html>
