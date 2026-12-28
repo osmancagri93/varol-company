@@ -177,3 +177,21 @@ footer{background:var(--deep);color:#bdcadc;font-size:14px}
  .charts{width:100%}.inside h1{overflow-wrap:anywhere}.banner{padding:50px 0}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.purpose{display:grid;grid-template-columns:1fr 1.2fr;padding-block:clamp(58px,6vw,98px)}
+.purpose section{display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:30px}
+.purpose section:first-child{padding-right:5vw}
+.purpose section+section{border-left:1px solid var(--line);padding-left:5vw}
+.purpose-title{display:flex;align-items:center;gap:16px}
+.purpose-title svg{color:var(--blue)}
+.purpose-title h2{font-size:clamp(29px,2.45vw,40px)}
+.purpose p{text-wrap:balance;margin:22px 0 34px;color:#344259;font-size:clamp(18px,1.36vw,22px);line-height:1.75}
+.purpose .more{margin-top:auto}
+.story .prose .more{margin-top:24px}
+@media(max-width:760px){
+ .purpose{grid-template-columns:1fr;padding-block:40px}
+ .purpose section:first-child{padding-right:0}
+ .purpose section+section{border-left:0;border-top:1px solid var(--line);padding:32px 0 0;margin-top:32px}
+ .purpose p{margin:14px 0 20px;font-size:17px}
+ .purpose-title{gap:11px}
+ .purpose-title svg{width:35px}
+}
